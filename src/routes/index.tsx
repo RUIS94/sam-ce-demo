@@ -398,7 +398,7 @@ function ExtensionPopup({
 
       {/* Recording status and plan usage */}
       <div className="px-3.5 pt-3">
-        <div className="rounded-2xl bg-white p-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+        <div className="rounded-2xl bg-white p-3.5">
           <div className="flex flex-col gap-2">
             <div className="flex items-center justify-between gap-3">
               <div className="inline-flex items-center rounded-full bg-primary/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-primary">
@@ -409,7 +409,6 @@ function ExtensionPopup({
                 <span className="text-[10.5px] text-muted-foreground">of 10h left</span>
               </div>
             </div>
-            <div className="text-[13px] font-semibold text-foreground">Recording time remaining</div>
           </div>
 
           <div className="mt-3 h-2 overflow-hidden rounded-full bg-[oklch(0.94_0.01_260)]">
@@ -419,7 +418,7 @@ function ExtensionPopup({
             />
           </div>
 
-          <div className="mt-3 flex items-center justify-between gap-3">
+          <div className="mt-3 text-center">
             <p className="text-[10.5px] leading-relaxed text-muted-foreground">
               Your subscription allows <b className="text-foreground">10 hours</b> recording time.
               <button
@@ -506,15 +505,13 @@ function ExtensionPopup({
         {!recording && (
           <button
             onClick={onStart}
-            className="group flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-primary to-[oklch(0.62_0.22_285)] px-4 py-2.5 text-[13px] font-semibold text-primary-foreground shadow-[0_8px_20px_-8px_oklch(0.58_0.22_275/0.6)] transition hover:brightness-110"
+            className="group flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-primary to-[oklch(0.62_0.22_285)] px-4 py-2.5 text-[13px] font-semibold text-primary-foreground transition hover:brightness-110"
           >
-            <span className="grid h-5 w-5 place-items-center rounded-full bg-white/25">
-              <Video size={12} />
-            </span>
+            <Video size={14} />
             Start Recording
           </button>
         )}
-        <div className="mt-3 flex items-center justify-center gap-1 text-center text-[11px]">
+        <div className="mt-4 flex items-center justify-center gap-1 text-center text-[11px]">
           <span className="text-accent">Record In-Person Meetings</span>
           <span className="text-accent">Get SAM Mobile</span>
         </div>
