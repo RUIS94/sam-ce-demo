@@ -516,20 +516,29 @@ function ExtensionPopup({
           <span className="text-accent">Get SAM Mobile</span>
         </div>
         <div className="mt-2.5 grid w-full grid-cols-3 gap-2">
-          <div className="flex justify-center">
-            <IconBtn label="Android" onClick={() => onQR("android")} className="h-12 w-12">
-              <Smartphone size={22} />
+          <div className="flex flex-col items-center justify-center gap-1">
+            <IconBtn label="Android" onClick={() => onQR("android")} className="p-0">
+              <svg viewBox="-0.5 -0.5 16 16" width="24" height="24" className="fill-current stroke-current" strokeWidth="1" strokeMiterlimit="10" xmlns="http://www.w3.org/2000/svg">
+                <path d="M7.5 5.1a6.5625 6.5625 0 0 1 6.5625 6.5625v0.625h-13.125v-0.625A6.5625 6.5625 0 0 1 7.5 5.1Z" fill="none"></path>
+                <path d="M3.9250000000000003 9.275a0.59375 0.59375 0 1 0 1.1875 0 0.59375 0.59375 0 1 0 -1.1875 0" fill="currentColor" />
+                <path d="M9.8875 9.275a0.59375 0.59375 0 1 0 1.1875 0 0.59375 0.59375 0 1 0 -1.1875 0" fill="currentColor" />
+                <path d="m2.13125 2.11875 1.7874999999999999 3.5749999999999997" fill="none"></path>
+                <path d="m12.86875 2.11875 -1.7874999999999999 3.5749999999999997" fill="none"></path>
+              </svg>
             </IconBtn>
+            <span className="text-[10px] text-muted-foreground">Android</span>
           </div>
-          <div className="flex justify-center">
-            <IconBtn label="iOS" onClick={() => onQR("apple")} className="h-12 w-12">
-              <Apple size={22} />
+          <div className="flex flex-col items-center justify-center gap-1">
+            <IconBtn label="iOS" onClick={() => onQR("apple")} className="p-0">
+              <Apple size={24} />
             </IconBtn>
+            <span className="text-[10px] text-muted-foreground">Apple</span>
           </div>
-          <div className="relative flex justify-center">
-            <IconBtn label="More" onClick={onMore} active={moreOpen} className="h-12 w-12">
-              <MoreVertical size={22} />
+          <div className="relative flex flex-col items-center justify-center gap-1">
+            <IconBtn label="More" onClick={onMore} active={moreOpen} className="p-0">
+              <MoreVertical size={24} />
             </IconBtn>
+            <span className="text-[10px] text-muted-foreground">More</span>
             {moreOpen && (
               <div className="absolute right-0 top-full z-10 mt-1 w-44 overflow-hidden rounded-lg border border-border bg-popover py-1 text-xs shadow-panel">
                 <MenuItem icon={<User size={13} />} onClick={onSettings}>Account</MenuItem>
