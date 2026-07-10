@@ -78,10 +78,18 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "SAM — Chrome Extension Mock" },
-      { name: "description", content: "Interactive mock of the SAM Chrome extension popup and draggable floating recorder bar." },
+      {
+        name: "description",
+        content:
+          "Interactive mock of the SAM Chrome extension popup and draggable floating recorder bar.",
+      },
       { name: "author", content: "SAM" },
       { property: "og:title", content: "SAM — Chrome Extension Mock" },
-      { property: "og:description", content: "Interactive mock of the SAM Chrome extension popup and draggable floating recorder bar." },
+      {
+        property: "og:description",
+        content:
+          "Interactive mock of the SAM Chrome extension popup and draggable floating recorder bar.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
