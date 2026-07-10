@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useRecorderMock } from "../hooks/use-recorder-mock";
 
 import {
   BrowserChrome,
@@ -7,14 +7,12 @@ import {
   ExtensionPopup,
   FakePage,
   FloatingBar,
+  MeetingLinkModal,
   MinimizedPill,
   PipWindow,
   QRModal,
-  SourcePicker,
+  ShareFlowOverlay,
 } from "../components/recorder-mock";
-import { MAX_SECONDS } from "../components/recorder-mock/constants";
-import type { BarState, QrPlatform } from "../components/recorder-mock/types";
-import { formatTime } from "../components/recorder-mock/utils";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -30,162 +28,132 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
-  const [popupOpen, setPopupOpen] = useState(true);
-  const [moreOpen, setMoreOpen] = useState(false);
-  const [qrOpen, setQrOpen] = useState<QrPlatform | null>(null);
-  const [pageToast, setPageToast] = useState<string | null>(null);
-
-  const [recording, setRecording] = useState(false);
-  const [paused, setPaused] = useState(false);
-  const [seconds, setSeconds] = useState(0);
-  const [micOn, setMicOn] = useState(true);
-  const [barState, setBarState] = useState<BarState>("hidden");
-  const [cancelConfirm, setCancelConfirm] = useState(false);
-  const [barSettings, setBarSettings] = useState(false);
-  const [sourcePicker, setSourcePicker] = useState(false);
-
-  const [currentUrl] = useState("https://mail.google.com/mail/u/0/#inbox");
-
-  useEffect(() => {
-    if (!recording || paused) return;
-    const id = setInterval(() => {
-      setSeconds((s) => {
-        if (s + 1 >= MAX_SECONDS) {
-          setRecording(false);
-          setBarState("hidden");
-          return s;
-        }
-        return s + 1;
-      });
-    }, 1000);
-    return () => clearInterval(id);
-  }, [recording, paused]);
-
-  const showToast = (msg: string) => {
-    setPageToast(msg);
-    setTimeout(() => setPageToast(null), 2200);
-  };
-
-  const startRecording = (label: string) => {
-    setSourcePicker(false);
-    setRecording(true);
-    setPaused(false);
-    setSeconds(0);
-    setBarState("docked");
-    setPopupOpen(false);
-    showToast(`Recording started — ${label}`);
-  };
-
-  const stopRecording = () => {
-    setRecording(false);
-    setPaused(false);
-    setBarState("hidden");
-    showToast(`Recording saved (${formatTime(seconds)}) to Sam Drive`);
-  };
-
-  const cancelRecording = () => {
-    setCancelConfirm(false);
-    setRecording(false);
-    setPaused(false);
-    setSeconds(0);
-    setBarState("hidden");
-    showToast("Recording discarded");
-  };
+  const recorder = useRecorderMock();
 
   return (
     <div className="min-h-screen bg-[oklch(0.94_0.01_260)] text-foreground">
       <BrowserChrome
-        url={currentUrl}
-        onExtClick={() => setPopupOpen((v) => !v)}
-        recording={recording}
-        paused={paused}
+        url={recorder.currentUrl}
+        onExtClick={() => recorder.setPopupOpen((v) => !v)}
+        recording={recorder.recording}
+        paused={recorder.paused}
       />
 
       <div className="relative mx-auto max-w-[1400px] px-6 pb-24 pt-6">
         <FakePage />
 
-        {popupOpen && (
+        {recorder.popupOpen && (
           <ExtensionPopup
-            recording={recording}
-            paused={paused}
-            seconds={seconds}
-            micOn={micOn}
-            barState={barState}
-            onPause={() => setPaused((v) => !v)}
-            onMic={() => setMicOn((v) => !v)}
-            onStop={stopRecording}
-            onCancel={() => setCancelConfirm(true)}
-            onPip={() => setBarState("pip")}
-            onMinimize={() => setBarState((v) => (v === "minimized" ? "docked" : "minimized"))}
-            onClose={() => setPopupOpen(false)}
-            onOpenHistory={() => showToast("Opening Sam Drive → Transcript History…")}
-            onUpgrade={() => showToast("Opening Billing → Upgrade plan…")}
-            onMore={() => setMoreOpen((v) => !v)}
-            moreOpen={moreOpen}
-            onQR={(k) => setQrOpen(k)}
-            onStart={() => setSourcePicker(true)}
+            recording={recorder.recording}
+            paused={recorder.paused}
+            seconds={recorder.seconds}
+            micOn={recorder.micOn}
+            barState={recorder.barState}
+            onPause={() => recorder.setPaused((v) => !v)}
+            onMic={() => recorder.setMicOn((v) => !v)}
+            onStop={recorder.stopRecording}
+            onCancel={recorder.openCancelConfirm}
+            onPip={() => recorder.setBarState("pip")}
+            onMinimize={() =>
+              recorder.setBarState((v) => (v === "minimized" ? "docked" : "minimized"))
+            }
+            onClose={() => recorder.setPopupOpen(false)}
+            onOpenHistory={() => recorder.showToast("Opening Sam Drive → Transcript History…")}
+            onUpgrade={() => recorder.showToast("Opening Billing → Upgrade plan…")}
+            onMore={() => recorder.setMoreOpen((v) => !v)}
+            moreOpen={recorder.moreOpen}
+            onQR={(k) => recorder.setQrOpen(k)}
+            onStart={recorder.openMeetingLink}
             onSignOut={() => {
-              setMoreOpen(false);
-              showToast("Signed out");
+              recorder.setMoreOpen(false);
+              recorder.showToast("Signed out");
             }}
             onSettings={() => {
-              setMoreOpen(false);
-              showToast("Opening Settings…");
+              recorder.setMoreOpen(false);
+              recorder.showToast("Opening Settings…");
             }}
           />
         )}
 
-        {sourcePicker && (
-          <SourcePicker onCancel={() => setSourcePicker(false)} onPick={startRecording} />
+        {recorder.meetingLinkOpen && (
+          <MeetingLinkModal
+            meetings={recorder.meetings}
+            search={recorder.meetingSearch}
+            onSearchChange={recorder.setMeetingSearch}
+            selectedIds={recorder.selectedMeetingIds}
+            onToggle={recorder.toggleMeeting}
+            onSkip={recorder.meetingSkip}
+            onStart={recorder.meetingStart}
+            onClose={recorder.closeMeetingLink}
+          />
         )}
 
-        {qrOpen && <QRModal platform={qrOpen} onClose={() => setQrOpen(null)} />}
+        {recorder.shareGuideOpen && (
+          <ShareFlowOverlay
+            pickerOpen={recorder.sharePickerOpen}
+            shareTabAudio={recorder.shareTabAudio}
+            onShareTabAudioChange={recorder.setShareTabAudio}
+            error={recorder.shareError}
+            selectedMeetingTitles={recorder.selectedMeetingTitles}
+            onOpenPicker={recorder.reopenSharePicker}
+            onExit={recorder.exitShareFlow}
+            onShare={recorder.handleShare}
+          />
+        )}
 
-        {cancelConfirm && (
+        {recorder.qrOpen && (
+          <QRModal platform={recorder.qrOpen} onClose={() => recorder.setQrOpen(null)} />
+        )}
+
+        {recorder.cancelConfirm && (
           <ConfirmModal
             title="Discard recording?"
             body="This will permanently delete the audio captured so far. This action cannot be undone."
             confirmLabel="Discard"
-            onCancel={() => setCancelConfirm(false)}
-            onConfirm={cancelRecording}
+            onCancel={recorder.closeCancelConfirm}
+            onConfirm={recorder.cancelRecording}
           />
         )}
 
-        {pageToast && (
+        {recorder.pageToast && (
           <div className="fixed bottom-6 left-1/2 z-[80] -translate-x-1/2 rounded-full bg-foreground/95 px-4 py-2 text-xs font-medium text-background shadow-bar">
-            {pageToast}
+            {recorder.pageToast}
           </div>
         )}
       </div>
 
-      {barState === "docked" && (
+      {recorder.barState === "docked" && (
         <FloatingBar
-          seconds={seconds}
-          paused={paused}
-          micOn={micOn}
-          onMic={() => setMicOn((v) => !v)}
-          onPause={() => setPaused((v) => !v)}
-          onStop={stopRecording}
-          onCancel={() => setCancelConfirm(true)}
-          onSettings={() => setBarSettings((v) => !v)}
-          settingsOpen={barSettings}
-          onPip={() => setBarState("pip")}
-          onMinimize={() => setBarState("minimized")}
+          seconds={recorder.seconds}
+          paused={recorder.paused}
+          micOn={recorder.micOn}
+          onMic={() => recorder.setMicOn((v) => !v)}
+          onPause={() => recorder.setPaused((v) => !v)}
+          onStop={recorder.stopRecording}
+          onCancel={recorder.openCancelConfirm}
+          onSettings={() => recorder.setBarSettings((v) => !v)}
+          settingsOpen={recorder.barSettings}
+          onPip={() => recorder.setBarState("pip")}
+          onMinimize={() => recorder.setBarState("minimized")}
         />
       )}
-      {barState === "minimized" && (
-        <MinimizedPill seconds={seconds} paused={paused} onExpand={() => setBarState("docked")} />
+      {recorder.barState === "minimized" && (
+        <MinimizedPill
+          seconds={recorder.seconds}
+          paused={recorder.paused}
+          onExpand={() => recorder.setBarState("docked")}
+        />
       )}
-      {barState === "pip" && (
+      {recorder.barState === "pip" && (
         <PipWindow
-          seconds={seconds}
-          paused={paused}
-          micOn={micOn}
-          onMic={() => setMicOn((v) => !v)}
-          onPause={() => setPaused((v) => !v)}
-          onStop={stopRecording}
-          onCancel={() => setCancelConfirm(true)}
-          onExit={() => setBarState("docked")}
+          seconds={recorder.seconds}
+          paused={recorder.paused}
+          micOn={recorder.micOn}
+          onMic={() => recorder.setMicOn((v) => !v)}
+          onPause={() => recorder.setPaused((v) => !v)}
+          onStop={recorder.stopRecording}
+          onCancel={recorder.openCancelConfirm}
+          onExit={() => recorder.setBarState("docked")}
         />
       )}
     </div>

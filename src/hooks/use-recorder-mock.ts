@@ -1,0 +1,210 @@
+import * as React from "react";
+
+import { MAX_SECONDS } from "../components/recorder-mock/constants";
+import type { BarState, QrPlatform } from "../components/recorder-mock/types";
+import { formatTime } from "../components/recorder-mock/utils";
+
+export type MeetingItem = {
+  id: string;
+  title: string;
+};
+
+const MEETINGS: MeetingItem[] = [
+  { id: "m_1001", title: "Acme — Q3 Renewal Discovery" },
+  { id: "m_1002", title: "Globex — Demo Follow-up (Security + IT)" },
+  { id: "m_1003", title: "Initech — Pricing & Procurement Review" },
+  { id: "m_1004", title: "Umbrella — Stakeholder Alignment" },
+  { id: "m_1005", title: "Stark Industries — Deal Review / Next Steps" },
+  { id: "m_1006", title: "Wayne Enterprises — Implementation Planning" },
+];
+
+export function useRecorderMock() {
+  const [popupOpen, setPopupOpen] = React.useState(true);
+  const [moreOpen, setMoreOpen] = React.useState(false);
+  const [qrOpen, setQrOpen] = React.useState<QrPlatform | null>(null);
+  const [pageToast, setPageToast] = React.useState<string | null>(null);
+
+  const [recording, setRecording] = React.useState(false);
+  const [paused, setPaused] = React.useState(false);
+  const [seconds, setSeconds] = React.useState(0);
+  const [micOn, setMicOn] = React.useState(true);
+  const [barState, setBarState] = React.useState<BarState>("hidden");
+  const [cancelConfirm, setCancelConfirm] = React.useState(false);
+  const [barSettings, setBarSettings] = React.useState(false);
+
+  const [meetingLinkOpen, setMeetingLinkOpen] = React.useState(false);
+  const [meetingSearch, setMeetingSearch] = React.useState("");
+  const [selectedMeetingIds, setSelectedMeetingIds] = React.useState<string[]>([]);
+
+  const [shareGuideOpen, setShareGuideOpen] = React.useState(false);
+  const [sharePickerOpen, setSharePickerOpen] = React.useState(false);
+  const [shareTabAudio, setShareTabAudio] = React.useState(false);
+  const [shareError, setShareError] = React.useState<string | null>(null);
+
+  const currentUrl = "https://mail.google.com/mail/u/0/#inbox";
+
+  React.useEffect(() => {
+    if (!recording || paused) return;
+
+    const id = setInterval(() => {
+      setSeconds((s) => {
+        if (s + 1 >= MAX_SECONDS) {
+          setRecording(false);
+          setBarState("hidden");
+          return s;
+        }
+        return s + 1;
+      });
+    }, 1000);
+
+    return () => clearInterval(id);
+  }, [paused, recording]);
+
+  const showToast = React.useCallback((msg: string) => {
+    setPageToast(msg);
+    window.setTimeout(() => setPageToast(null), 2200);
+  }, []);
+
+  const openMeetingLink = React.useCallback(() => {
+    setMeetingSearch("");
+    setSelectedMeetingIds([]);
+    setMeetingLinkOpen(true);
+  }, []);
+
+  const closeMeetingLink = React.useCallback(() => {
+    setMeetingLinkOpen(false);
+  }, []);
+
+  const toggleMeeting = React.useCallback((id: string) => {
+    setSelectedMeetingIds((prev) => {
+      if (prev.includes(id)) return prev.filter((x) => x !== id);
+      return [...prev, id];
+    });
+  }, []);
+
+  const beginShareFlow = React.useCallback(() => {
+    setMeetingLinkOpen(false);
+    setShareError(null);
+    setShareTabAudio(false);
+    setShareGuideOpen(true);
+    setSharePickerOpen(true);
+  }, []);
+
+  const meetingSkip = React.useCallback(() => {
+    setSelectedMeetingIds([]);
+    beginShareFlow();
+  }, [beginShareFlow]);
+
+  const meetingStart = React.useCallback(() => {
+    if (selectedMeetingIds.length === 0) return;
+    beginShareFlow();
+  }, [beginShareFlow, selectedMeetingIds.length]);
+
+  const exitShareFlow = React.useCallback(() => {
+    setShareGuideOpen(false);
+    setSharePickerOpen(false);
+    setShareError(null);
+    setPopupOpen(true);
+  }, []);
+
+  const reopenSharePicker = React.useCallback(() => {
+    setShareError(null);
+    setSharePickerOpen(true);
+  }, []);
+
+  const handleShare = React.useCallback(
+    ({ label, shareTabAudio: audio }: { label: string; shareTabAudio: boolean }) => {
+      if (!audio) {
+        setSharePickerOpen(false);
+        setShareError("Also share tab audio is not enabled. Please enable it and try again.");
+        return;
+      }
+
+      setShareGuideOpen(false);
+      setSharePickerOpen(false);
+      setShareError(null);
+
+      setRecording(true);
+      setPaused(false);
+      setSeconds(0);
+      setBarState("docked");
+      setPopupOpen(false);
+
+      showToast(`Recording started — ${label}`);
+    },
+    [showToast],
+  );
+
+  const stopRecording = React.useCallback(() => {
+    setRecording(false);
+    setPaused(false);
+    setBarState("hidden");
+    showToast(`Recording saved (${formatTime(seconds)}) to Sam Drive`);
+  }, [seconds, showToast]);
+
+  const cancelRecording = React.useCallback(() => {
+    setCancelConfirm(false);
+    setRecording(false);
+    setPaused(false);
+    setSeconds(0);
+    setBarState("hidden");
+    showToast("Recording discarded");
+  }, [showToast]);
+
+  const openCancelConfirm = React.useCallback(() => setCancelConfirm(true), []);
+  const closeCancelConfirm = React.useCallback(() => setCancelConfirm(false), []);
+
+  const selectedMeetingTitles = React.useMemo(() => {
+    const set = new Set(selectedMeetingIds);
+    return MEETINGS.filter((m) => set.has(m.id)).map((m) => m.title);
+  }, [selectedMeetingIds]);
+
+  return {
+    currentUrl,
+    popupOpen,
+    setPopupOpen,
+    moreOpen,
+    setMoreOpen,
+    qrOpen,
+    setQrOpen,
+    pageToast,
+    showToast,
+
+    recording,
+    paused,
+    seconds,
+    micOn,
+    barState,
+    cancelConfirm,
+    barSettings,
+    setPaused,
+    setMicOn,
+    setBarState,
+    setBarSettings,
+    openCancelConfirm,
+    closeCancelConfirm,
+    stopRecording,
+    cancelRecording,
+
+    meetings: MEETINGS,
+    meetingLinkOpen,
+    meetingSearch,
+    setMeetingSearch,
+    selectedMeetingIds,
+    selectedMeetingTitles,
+    toggleMeeting,
+    openMeetingLink,
+    closeMeetingLink,
+    meetingSkip,
+    meetingStart,
+
+    shareGuideOpen,
+    sharePickerOpen,
+    shareTabAudio,
+    setShareTabAudio,
+    shareError,
+    handleShare,
+    reopenSharePicker,
+    exitShareFlow,
+  };
+}
