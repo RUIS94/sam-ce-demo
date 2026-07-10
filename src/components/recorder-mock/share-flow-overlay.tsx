@@ -53,27 +53,41 @@ export function ShareFlowOverlay({
                 </div>
               </div>
 
-              <div className="mt-3 flex items-center gap-2">
-                <span className="rounded-full bg-primary/10 px-2 py-1 text-[10px] font-semibold text-primary">
+              <div className="mt-3 flex border-b border-[#d9dfe8]">
+                <span className="guide-tab-active relative px-3 py-2 text-[10px] font-medium text-[#1758e8]">
                   Tab
                 </span>
-                <span className="rounded-full bg-secondary px-2 py-1 text-[10px] text-muted-foreground">
-                  Window
-                </span>
-                <span className="rounded-full bg-secondary px-2 py-1 text-[10px] text-muted-foreground">
-                  Screen
-                </span>
+                <span className="px-3 py-2 text-[10px] text-muted-foreground">Window</span>
+                <span className="px-3 py-2 text-[10px] text-muted-foreground">Entire screen</span>
               </div>
 
-              <div className="mt-3 grid gap-2">
-                <div className="rounded-lg border border-primary/30 bg-primary/5 p-2">
-                  <div className="mb-2 aspect-video rounded-md bg-[linear-gradient(135deg,rgba(122,93,255,0.12),rgba(122,93,255,0.02))]" />
-                  <div className="text-[11px] font-medium text-foreground">
-                    Choose a tab or your entire screen
+              <div className="mt-3 rounded-xl bg-[#dde5f1] p-3">
+                <div className="grid grid-cols-[1.2fr_0.9fr] gap-3">
+                  <div className="rounded-lg bg-[#f8f8f8] p-2">
+                    <div className="space-y-1">
+                      {["SAM", "LinkedIn", "Google Meet", "Jira"].map((item, index) => (
+                        <div
+                          key={item}
+                          className={`rounded-md px-2.5 py-2 text-[10px] ${
+                            index === 0
+                              ? "guide-row-active border border-[#d4e2ff] bg-white text-[#1f1f1f]"
+                              : "text-muted-foreground"
+                          }`}
+                        >
+                          {item}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="rounded-lg bg-[#c8d8f2] p-2">
+                    <div className="guide-preview-card flex h-full items-center justify-center rounded-md border border-white/40 bg-[#bfd1ee] text-center text-[10px] text-[#102341]">
+                      Select a tab to share
+                    </div>
                   </div>
                 </div>
 
-                <div className="guide-audio-row rounded-lg border border-border bg-background px-3 py-2">
+                <div className="guide-audio-row mt-3 rounded-lg border border-border bg-background px-3 py-2">
                   <div className="flex items-center justify-between gap-3">
                     <span className="text-[11px] font-medium text-foreground">
                       Also share tab audio
@@ -158,6 +172,28 @@ export function ShareFlowOverlay({
           55%, 100% { box-shadow: 0 0 0 0 rgba(122, 93, 255, 0); }
         }
 
+        @keyframes guideRowActive {
+          0%, 20% {
+            background: rgba(255,255,255,0.82);
+            border-color: rgba(212, 226, 255, 0.65);
+          }
+          35%, 100% {
+            background: rgba(255,255,255,1);
+            border-color: rgba(23, 88, 232, 0.18);
+          }
+        }
+
+        @keyframes guidePreview {
+          0%, 20% {
+            transform: scale(0.985);
+            opacity: 0.78;
+          }
+          35%, 100% {
+            transform: scale(1);
+            opacity: 1;
+          }
+        }
+
         @keyframes guideToggle {
           0%, 22% {
             background: oklch(0.92 0.01 265);
@@ -178,6 +214,25 @@ export function ShareFlowOverlay({
 
         .guide-audio-row {
           animation: guidePulse 2.8s ease-in-out infinite;
+        }
+
+        .guide-row-active {
+          animation: guideRowActive 2.8s ease-in-out infinite;
+        }
+
+        .guide-preview-card {
+          animation: guidePreview 2.8s ease-in-out infinite;
+        }
+
+        .guide-tab-active::after {
+          content: "";
+          position: absolute;
+          left: 0.5rem;
+          right: 0.5rem;
+          bottom: 0;
+          height: 2px;
+          background: #1758e8;
+          border-radius: 999px;
         }
 
         .guide-audio-toggle {
