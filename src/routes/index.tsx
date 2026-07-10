@@ -84,6 +84,7 @@ function Index() {
 
         {recorder.interruptPopupOpen && recorder.interruptedCapture && (
           <InterruptedPopup
+            kind={recorder.interruptedCapture.kind}
             source={recorder.interruptedCapture.source}
             startedAt={recorder.interruptedCapture.startedAt}
             sizeLabel={recorder.interruptedCapture.sizeLabel}

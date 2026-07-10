@@ -30,7 +30,7 @@ export function ShareFlowOverlay({
       <div className="grid h-full place-items-center px-4">
         <div className="w-full max-w-[720px] rounded-2xl border border-border bg-card p-5 shadow-panel">
           <div className="flex flex-col gap-4">
-            <div className="flex items-start gap-3 mt-4 items-center justify-center">
+            <div className="flex items-center justify-center gap-3">
               <div className="min-w-0">
                 <div className="text-sm leading-relaxed text-gray-600">
                   By using the recording, you confirm that all participants have given their
@@ -39,7 +39,7 @@ export function ShareFlowOverlay({
               </div>
             </div>
 
-            <div className="mt-4 flex items-center justify-center gap-4">
+            <div className="flex items-center justify-center gap-4">
               {pickerOpen ? (
                 <div className="inline-flex h-9 min-w-[280px] items-center justify-center gap-2 rounded-lg bg-secondary px-4 text-xs font-semibold text-muted-foreground">
                   <LoaderCircle size={14} className="animate-spin" />
@@ -64,20 +64,20 @@ export function ShareFlowOverlay({
             </div>
 
             {error && (
-              <div className="rounded-xl border border-destructive/30 bg-destructive/10 p-3">
-                <div className="flex items-start gap-2 text-destructive">
-                  <TriangleAlert size={16} className="mt-0.5" />
-                  <div className="text-xs leading-relaxed">{error}</div>
+              <div>
+                <div className="flex items-center justify-center gap-2 text-destructive">
+                  <TriangleAlert size={16} />
+                  <div className="text-sm leading-relaxed">{error}</div>
                 </div>
               </div>
             )}
 
-            <div className="text-sm leading-relaxed text-green-600 mt-4">
+            <div className="text-sm leading-relaxed text-gray-600">
               Select either a tab or your entire screen, and then share the audio in the next popup
               as shown below.
             </div>
 
-            <div className="mt-8 flex justify-center px-1">
+            <div className="flex justify-center px-1">
               <div className="origin-top scale-[0.94]">
                 <div className="w-[590px] overflow-hidden rounded-2xl border border-[#c8c8c8] bg-[#f3f3f3] shadow-[0_24px_70px_-18px_rgba(0,0,0,0.2)]">
                   <div className="px-5 py-4">
@@ -90,22 +90,22 @@ export function ShareFlowOverlay({
                   </div>
 
                   <div className="flex border-b border-[#d7d7d7] px-5">
-                    <span className="relative px-10 py-3 text-[12px] font-medium text-muted-foreground">
+                    <span className="relative flex-1 py-3 text-center text-[12px] font-medium text-muted-foreground">
                       Chrome tab
                     </span>
-                    <span className="relative px-10 py-3 text-[12px] font-medium text-[#1758e8]">
+                    <span className="relative flex-1 py-3 text-center text-[12px] font-medium text-muted-foreground">
                       Window
-                      <span className="absolute inset-x-0 bottom-0 h-0.5 bg-[#1758e8]" />
                     </span>
-                    <span className="relative px-10 py-3 text-[12px] font-medium text-muted-foreground">
+                    <span className="relative flex-1 py-3 text-center text-[12px] font-medium text-[#1758e8]">
                       Entire screen
+                      <span className="absolute inset-x-0 bottom-0 h-0.5 bg-[#1758e8]" />
                     </span>
                   </div>
 
                   <div className="px-5 py-4">
                     <div className="relative rounded-[10px] bg-[#dde5f1] p-4">
                       <div className="grid grid-cols-2 gap-4">
-                        {["Google Chrome", "Slack"].map((name, index) => (
+                        {["Screen 1", "Screen 2"].map((name, index) => (
                           <div
                             key={name}
                             className={`rounded-[10px] border p-3 ${
@@ -319,7 +319,7 @@ export function ShareFlowOverlay({
             transform: translateX(0);
           }
           32%, 100% {
-            transform: translateX(16px);
+            transform: translateX(20px);
           }
         }
 

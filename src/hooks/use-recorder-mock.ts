@@ -12,6 +12,7 @@ export type MeetingItem = {
 type UploadStatus = "idle" | "uploading" | "uploaded";
 
 type InterruptedCapture = {
+  kind: "recording" | "network";
   source: string;
   startedAt: string;
   sizeLabel: string;
@@ -191,7 +192,7 @@ export function useRecorderMock() {
     ({ label, shareTabAudio: audio }: { label: string; shareTabAudio: boolean }) => {
       if (!audio) {
         setSharePickerOpen(false);
-        setShareError("Also share tab audio is not enabled. Please enable it and try again.");
+        setShareError("The system audio is not enabled. Please enable it and try again.");
         return;
       }
 
@@ -242,8 +243,9 @@ export function useRecorderMock() {
     if (uploadStatus === "uploaded") resetUploadState();
   }, [resetUploadState, uploadStatus]);
 
-  const simulateInterruption = React.useCallback(() => {
+  const simulateInterruption = React.useCallback((kind: "recording" | "network" = "recording") => {
     setInterruptedCapture({
+      kind,
       source: "Screen recording",
       startedAt: "10/07/2026, 15:28:53",
       sizeLabel: "~12.1 MB",
@@ -262,7 +264,7 @@ export function useRecorderMock() {
     setPopupOpen(false);
     setInterruptPopupOpen(false);
 
-    showToast("Recording interrupted unexpectedly.");
+    showToast(kind === "network" ? "Network interrupted. Upload requires reconnection." : "Recording interrupted unexpectedly.");
   }, [showToast]);
 
   const uploadInterruptedRecording = React.useCallback(() => {

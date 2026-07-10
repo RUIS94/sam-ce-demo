@@ -1,4 +1,4 @@
-import { AlertTriangle, ArrowLeft, Chrome, Lock, RotateCcw, X } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Chrome, Lock, RotateCcw, WifiOff, X } from "lucide-react";
 import * as React from "react";
 
 import { SamMark } from "./sam-mark";
@@ -6,7 +6,7 @@ import { SamMark } from "./sam-mark";
 type BrowserChromeProps = {
   url: string;
   onExtClick: () => void;
-  onInterrupt: () => void;
+  onInterrupt: (kind: "recording" | "network") => void;
   onAnchorChange: (anchor: { top: number; right: number }) => void;
   recording: boolean;
   paused: boolean;
@@ -53,13 +53,22 @@ export function BrowserChrome({
         <span className="ml-3 min-w-0 flex-1 truncate text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
           Chrome — Mock Preview
         </span>
-        <button
-          onClick={onInterrupt}
-          className="ml-auto inline-flex shrink-0 items-center gap-1.5 rounded-full border border-destructive/25 bg-destructive/8 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-destructive transition hover:bg-destructive/12"
-        >
-          <AlertTriangle size={11} />
-          Mock Interrupt
-        </button>
+        <div className="ml-auto flex shrink-0 items-center gap-2">
+          <button
+            onClick={() => onInterrupt("recording")}
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-destructive/25 bg-destructive/8 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-destructive transition hover:bg-destructive/12"
+          >
+            <AlertTriangle size={11} />
+            Recording Interrupt UI
+          </button>
+          <button
+            onClick={() => onInterrupt("network")}
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-destructive/25 bg-destructive/8 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-destructive transition hover:bg-destructive/12"
+          >
+            <WifiOff size={11} />
+            Network Interrupt UI
+          </button>
+        </div>
       </div>
       <div className="flex items-end gap-1 px-4 pt-2">
         <div className="flex min-w-0 max-w-[280px] items-center gap-2 rounded-t-lg bg-background px-3 py-2 text-xs">

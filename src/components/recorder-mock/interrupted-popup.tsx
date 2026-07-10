@@ -1,6 +1,7 @@
-import { AlertTriangle, CloudUpload, MonitorUp, Trash2 } from "lucide-react";
+import { AlertTriangle, CloudUpload, MonitorUp, Trash2, WifiOff } from "lucide-react";
 
 type InterruptedPopupProps = {
+  kind: "recording" | "network";
   source: string;
   startedAt: string;
   sizeLabel: string;
@@ -11,6 +12,7 @@ type InterruptedPopupProps = {
 };
 
 export function InterruptedPopup({
+  kind,
   source,
   startedAt,
   sizeLabel,
@@ -19,6 +21,22 @@ export function InterruptedPopup({
   onResume,
   onDiscard,
 }: InterruptedPopupProps) {
+  const title = kind === "network" ? "Network Interrupted" : "Recording Interrupted";
+  const description =
+    kind === "network"
+      ? "Upload was interrupted by a network issue. Check your connection and try uploading again once you're back online."
+      : "This capture stopped unexpectedly. Resume to start a new recording, upload the recorded audio, or discard it.";
+
+  const Icon = kind === "network" ? WifiOff : AlertTriangle;
+
+  const primaryButtonClasses =
+    "flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-primary to-[oklch(0.63_0.21_287)] px-4 py-2.5 text-[12px] font-semibold text-primary-foreground transition hover:brightness-110";
+  const secondaryButtonClasses =
+    "flex w-full items-center justify-center gap-2 rounded-xl border border-primary/20 bg-primary/5 px-4 py-2.5 text-[12px] font-semibold text-primary transition hover:bg-primary/10";
+
+  const uploadButtonClasses = kind === "network" ? primaryButtonClasses : secondaryButtonClasses;
+  const resumeButtonClasses = kind === "recording" ? primaryButtonClasses : secondaryButtonClasses;
+
   return (
     <div
       className="fixed z-50 w-[300px] overflow-hidden rounded-2xl border border-[oklch(0.7_0.18_24/0.24)] bg-card shadow-[0_22px_56px_rgba(170,45,45,0.18)]"
@@ -29,17 +47,12 @@ export function InterruptedPopup({
       }}
     >
       <div className="bg-[radial-gradient(circle_at_top,_rgba(255,133,133,0.16),_transparent_60%),linear-gradient(180deg,rgba(255,250,250,0.98),rgba(255,255,255,1))] p-4">
-        <div className="flex items-start gap-3">
-          <div className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-destructive/12 text-destructive">
-            <AlertTriangle size={18} />
+        <div className="flex flex-col items-center text-center">
+          <div className="grid h-11 w-11 place-items-center text-destructive">
+            <Icon size={26} />
           </div>
-          <div className="min-w-0 flex-1">
-            <div className="text-[15px] font-semibold text-foreground">Recording Interrupted</div>
-            <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
-              SAM detected that this capture stopped unexpectedly. You can upload the recovered
-              file, resume a new recording, or discard it.
-            </p>
-          </div>
+          <div className="mt-3 text-[15px] font-semibold text-foreground">{title}</div>
+          <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">{description}</p>
         </div>
 
         <div className="mt-4 rounded-2xl border border-[oklch(0.93_0.02_20)] bg-white/95 p-3.5 shadow-[0_10px_24px_rgba(0,0,0,0.05)]">
@@ -53,14 +66,14 @@ export function InterruptedPopup({
         <div className="mt-4 grid gap-2">
           <button
             onClick={onUpload}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-primary to-[oklch(0.63_0.21_287)] px-4 py-2.5 text-[12px] font-semibold text-primary-foreground transition hover:brightness-110"
+            className={uploadButtonClasses}
           >
             <CloudUpload size={14} />
             Upload Recording
           </button>
           <button
             onClick={onResume}
-            className="flex w-full items-center justify-center gap-2 rounded-xl border border-primary/20 bg-primary/5 px-4 py-2.5 text-[12px] font-semibold text-primary transition hover:bg-primary/10"
+            className={resumeButtonClasses}
           >
             <MonitorUp size={14} />
             Resume Recording
