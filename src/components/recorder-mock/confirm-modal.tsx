@@ -2,6 +2,7 @@ type ConfirmModalProps = {
   title: string;
   body: string;
   confirmLabel: string;
+  cancelLabel?: string;
   onCancel: () => void;
   onConfirm: () => void;
 };
@@ -10,6 +11,7 @@ export function ConfirmModal({
   title,
   body,
   confirmLabel,
+  cancelLabel = "Keep recording",
   onCancel,
   onConfirm,
 }: ConfirmModalProps) {
@@ -23,7 +25,7 @@ export function ConfirmModal({
             onClick={onCancel}
             className="rounded-lg px-3 py-1.5 text-xs font-medium text-muted-foreground hover:bg-secondary"
           >
-            Keep recording
+            {cancelLabel}
           </button>
           <button
             onClick={onConfirm}

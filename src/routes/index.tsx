@@ -7,6 +7,7 @@ import {
   ExtensionPopup,
   FakePage,
   FloatingBar,
+  InterruptedPopup,
   MeetingLinkModal,
   MinimizedPill,
   PipWindow,
@@ -35,20 +36,25 @@ function Index() {
     <div className="min-h-screen bg-[oklch(0.94_0.01_260)] text-foreground">
       <BrowserChrome
         url={recorder.currentUrl}
-        onExtClick={() => recorder.setPopupOpen((v) => !v)}
+        onExtClick={recorder.toggleExtensionPopup}
+        onInterrupt={recorder.simulateInterruption}
+        onAnchorChange={recorder.setPopupAnchor}
         recording={recorder.recording}
         paused={recorder.paused}
+        interrupted={Boolean(recorder.interruptedCapture)}
       />
 
       <div className="relative mx-auto max-w-[1400px] px-6 pb-24 pt-6">
         <FakePage />
 
-        {recorder.popupOpen && !recorder.uploadOpen && (
+        {recorder.popupOpen && !recorder.interruptedCapture && (
           <ExtensionPopup
             recording={recorder.recording}
             paused={recorder.paused}
             seconds={recorder.seconds}
             micOn={recorder.micOn}
+            uploadStatus={recorder.uploadStatus}
+            anchor={recorder.popupAnchor}
             barState={recorder.barState}
             onPause={() => recorder.setPaused((v) => !v)}
             onMic={() => recorder.setMicOn((v) => !v)}
@@ -58,7 +64,7 @@ function Index() {
             onMinimize={() =>
               recorder.setBarState((v) => (v === "minimized" ? "docked" : "minimized"))
             }
-            onClose={() => recorder.setPopupOpen(false)}
+            onClose={recorder.closeExtensionPopup}
             onOpenHistory={() => recorder.showToast("Opening Sam Drive → Transcript History…")}
             onUpgrade={() => recorder.showToast("Opening Billing → Upgrade plan…")}
             onMore={() => recorder.setMoreOpen((v) => !v)}
@@ -76,11 +82,25 @@ function Index() {
           />
         )}
 
+        {recorder.interruptPopupOpen && recorder.interruptedCapture && (
+          <InterruptedPopup
+            source={recorder.interruptedCapture.source}
+            startedAt={recorder.interruptedCapture.startedAt}
+            sizeLabel={recorder.interruptedCapture.sizeLabel}
+            anchor={recorder.popupAnchor}
+            onUpload={recorder.uploadInterruptedRecording}
+            onResume={recorder.resumeInterruptedRecording}
+            onDiscard={recorder.openCancelConfirm}
+          />
+        )}
+
         {recorder.uploadOpen && (
           <UploadPopup
             progress={recorder.uploadProgress}
             complete={recorder.uploadComplete}
             onClose={recorder.closeUploadPopup}
+            side={recorder.popupOpen ? "left" : "right"}
+            anchor={recorder.popupAnchor}
           />
         )}
 
@@ -118,11 +138,22 @@ function Index() {
 
         {recorder.cancelConfirm && (
           <ConfirmModal
-            title="Discard recording?"
-            body="This will permanently delete the audio captured so far. This action cannot be undone."
+            title={
+              recorder.interruptedCapture ? "Discard recovered recording?" : "Discard recording?"
+            }
+            body={
+              recorder.interruptedCapture
+                ? "This will permanently delete the interrupted recording recovered from the browser session. This action cannot be undone."
+                : "This will permanently delete the audio captured so far. This action cannot be undone."
+            }
             confirmLabel="Discard"
+            cancelLabel={recorder.interruptedCapture ? "Keep file" : "Keep recording"}
             onCancel={recorder.closeCancelConfirm}
-            onConfirm={recorder.cancelRecording}
+            onConfirm={
+              recorder.interruptedCapture
+                ? recorder.discardInterruptedRecording
+                : recorder.cancelRecording
+            }
           />
         )}
 

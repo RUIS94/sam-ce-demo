@@ -3,6 +3,7 @@ export { ConfirmModal } from "./confirm-modal";
 export { ExtensionPopup } from "./extension-popup";
 export { FakePage } from "./fake-page";
 export { FloatingBar } from "./floating-bar";
+export { InterruptedPopup } from "./interrupted-popup";
 export { MeetingLinkModal } from "./meeting-link-modal";
 export { MinimizedPill } from "./minimized-pill";
 export { PipWindow } from "./pip-window";

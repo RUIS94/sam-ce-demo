@@ -6,13 +6,25 @@ type UploadPopupProps = {
   progress: number;
   complete: boolean;
   onClose: () => void;
+  side?: "right" | "left";
+  anchor?: { top: number; right: number };
 };
 
-export function UploadPopup({ progress, complete, onClose }: UploadPopupProps) {
+export function UploadPopup({
+  progress,
+  complete,
+  onClose,
+  side = "right",
+  anchor,
+}: UploadPopupProps) {
   return (
     <div
-      className="absolute right-6 top-2 z-50 w-[300px] overflow-hidden rounded-2xl border border-[oklch(0.79_0.11_296/0.34)] bg-card shadow-[0_18px_48px_rgba(85,54,180,0.24)]"
-      style={{ animation: "uploadPopupIn 220ms ease-out" }}
+      className="fixed z-50 w-[300px] overflow-hidden rounded-2xl border border-[oklch(0.79_0.11_296/0.34)] bg-card shadow-[0_18px_48px_rgba(85,54,180,0.24)]"
+      style={{
+        animation: "uploadPopupIn 220ms ease-out",
+        top: anchor?.top ?? 8,
+        right: anchor?.right ?? (side === "left" ? 324 : 24),
+      }}
     >
       <div className="bg-[radial-gradient(circle_at_top,_rgba(124,91,255,0.2),_transparent_62%),linear-gradient(180deg,rgba(244,239,255,0.96),rgba(255,255,255,0.98))] px-4 py-4">
         <div className="flex items-center gap-2.5">

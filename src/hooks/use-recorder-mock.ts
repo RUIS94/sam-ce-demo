@@ -9,6 +9,14 @@ export type MeetingItem = {
   title: string;
 };
 
+type UploadStatus = "idle" | "uploading" | "uploaded";
+
+type InterruptedCapture = {
+  source: string;
+  startedAt: string;
+  sizeLabel: string;
+};
+
 const MEETINGS: MeetingItem[] = [
   { id: "m_1001", title: "Acme — Q3 Renewal Discovery" },
   { id: "m_1002", title: "Globex — Demo Follow-up (Security + IT)" },
@@ -18,12 +26,21 @@ const MEETINGS: MeetingItem[] = [
 
 export function useRecorderMock() {
   const [popupOpen, setPopupOpen] = React.useState(true);
+  const [interruptPopupOpen, setInterruptPopupOpen] = React.useState(false);
+  const [popupAnchor, setPopupAnchor] = React.useState<{ top: number; right: number }>({
+    top: 64,
+    right: 24,
+  });
   const [moreOpen, setMoreOpen] = React.useState(false);
   const [qrOpen, setQrOpen] = React.useState<QrPlatform | null>(null);
   const [pageToast, setPageToast] = React.useState<string | null>(null);
-  const [uploadOpen, setUploadOpen] = React.useState(false);
+  const [uploadPopupOpen, setUploadPopupOpen] = React.useState(false);
   const [uploadProgress, setUploadProgress] = React.useState(0);
-  const [uploadComplete, setUploadComplete] = React.useState(false);
+  const [uploadStatus, setUploadStatus] = React.useState<UploadStatus>("idle");
+  const [recordingStartedAt, setRecordingStartedAt] = React.useState<Date | null>(null);
+  const [interruptedCapture, setInterruptedCapture] = React.useState<InterruptedCapture | null>(
+    null,
+  );
 
   const [recording, setRecording] = React.useState(false);
   const [paused, setPaused] = React.useState(false);
@@ -63,9 +80,8 @@ export function useRecorderMock() {
   }, [paused, recording]);
 
   React.useEffect(() => {
-    if (!uploadOpen) return;
+    if (uploadStatus !== "uploading") return;
 
-    setUploadComplete(false);
     setUploadProgress(0);
 
     const startedAt = window.performance.now();
@@ -77,16 +93,33 @@ export function useRecorderMock() {
       setUploadProgress(nextProgress);
       if (nextProgress >= 100) {
         window.clearInterval(tick);
-        setUploadComplete(true);
+        setUploadStatus("uploaded");
       }
     }, 100);
 
     return () => window.clearInterval(tick);
-  }, [uploadOpen]);
+  }, [uploadStatus]);
 
   const showToast = React.useCallback((msg: string) => {
     setPageToast(msg);
     window.setTimeout(() => setPageToast(null), 2200);
+  }, []);
+
+  const resetUploadState = React.useCallback(() => {
+    setUploadPopupOpen(false);
+    setUploadProgress(0);
+    setUploadStatus("idle");
+  }, []);
+
+  const startUpload = React.useCallback(() => {
+    setRecording(false);
+    setPaused(false);
+    setBarState("hidden");
+    setBarSettings(false);
+    setMoreOpen(false);
+    setUploadProgress(0);
+    setUploadStatus("uploading");
+    setUploadPopupOpen(true);
   }, []);
 
   const openMeetingLink = React.useCallback(() => {
@@ -113,9 +146,12 @@ export function useRecorderMock() {
     setMeetingLinkOpen(false);
     setShareError(null);
     setShareTabAudio(false);
+    setPopupOpen(false);
+    setInterruptedCapture(null);
+    resetUploadState();
     setShareGuideOpen(true);
     setSharePickerOpen(true);
-  }, []);
+  }, [resetUploadState]);
 
   const meetingSkip = React.useCallback(() => {
     setSelectedMeetingIds([]);
@@ -166,42 +202,110 @@ export function useRecorderMock() {
       setRecording(true);
       setPaused(false);
       setSeconds(0);
+      setRecordingStartedAt(new Date());
       setBarState("docked");
       setPopupOpen(false);
+      setInterruptedCapture(null);
+      resetUploadState();
 
       showToast(`Recording started — ${label}`);
     },
-    [showToast],
+    [resetUploadState, showToast],
   );
 
   const stopRecording = React.useCallback(() => {
+    setPopupOpen(false);
+    startUpload();
+    showToast(`Recording saved (${formatTime(seconds)}) to Sam Drive`);
+  }, [seconds, showToast, startUpload]);
+
+  const closeUploadPopup = React.useCallback(() => {
+    setUploadPopupOpen(false);
+    setPopupOpen(true);
+  }, []);
+
+  const toggleExtensionPopup = React.useCallback(() => {
+    if (interruptedCapture) {
+      setInterruptPopupOpen((v) => !v);
+      setPopupOpen(false);
+      return;
+    }
+    setPopupOpen((prev) => {
+      const next = !prev;
+      if (!next && uploadStatus === "uploaded") resetUploadState();
+      return next;
+    });
+  }, [interruptedCapture, resetUploadState, uploadStatus]);
+
+  const closeExtensionPopup = React.useCallback(() => {
+    setPopupOpen(false);
+    if (uploadStatus === "uploaded") resetUploadState();
+  }, [resetUploadState, uploadStatus]);
+
+  const simulateInterruption = React.useCallback(() => {
+    setInterruptedCapture({
+      source: "Screen recording",
+      startedAt: "10/07/2026, 15:28:53",
+      sizeLabel: "~12.1 MB",
+    });
+
     setRecording(false);
     setPaused(false);
     setBarState("hidden");
     setBarSettings(false);
     setMoreOpen(false);
+    setMeetingLinkOpen(false);
+    setShareGuideOpen(false);
+    setSharePickerOpen(false);
+    setUploadPopupOpen(false);
+    setUploadStatus("idle");
     setPopupOpen(false);
-    setUploadOpen(true);
-    showToast(`Recording saved (${formatTime(seconds)}) to Sam Drive`);
-  }, [seconds, showToast]);
+    setInterruptPopupOpen(false);
 
-  const closeUploadPopup = React.useCallback(() => {
-    setUploadOpen(false);
-    setUploadProgress(0);
-    setUploadComplete(false);
+    showToast("Recording interrupted unexpectedly.");
+  }, [showToast]);
+
+  const uploadInterruptedRecording = React.useCallback(() => {
+    setInterruptedCapture(null);
+    setInterruptPopupOpen(false);
     setPopupOpen(true);
-  }, []);
+    startUpload();
+    showToast("Uploading recovered recording...");
+  }, [showToast, startUpload]);
+
+  const resumeInterruptedRecording = React.useCallback(() => {
+    setInterruptedCapture(null);
+    setInterruptPopupOpen(false);
+    beginShareFlow();
+    showToast("Resuming source selection...");
+  }, [beginShareFlow, showToast]);
 
   const cancelRecording = React.useCallback(() => {
     setCancelConfirm(false);
     setRecording(false);
     setPaused(false);
     setSeconds(0);
+    setRecordingStartedAt(null);
     setBarState("hidden");
+    setInterruptedCapture(null);
+    resetUploadState();
     showToast("Recording discarded");
-  }, [showToast]);
+  }, [resetUploadState, showToast]);
 
-  const openCancelConfirm = React.useCallback(() => setCancelConfirm(true), []);
+  const discardInterruptedRecording = React.useCallback(() => {
+    setCancelConfirm(false);
+    setInterruptedCapture(null);
+    setRecordingStartedAt(null);
+    setSeconds(0);
+    resetUploadState();
+    setPopupOpen(true);
+    showToast("Recovered recording discarded");
+  }, [resetUploadState, showToast]);
+
+  const openCancelConfirm = React.useCallback(() => {
+    setInterruptPopupOpen(false);
+    setCancelConfirm(true);
+  }, []);
   const closeCancelConfirm = React.useCallback(() => setCancelConfirm(false), []);
 
   const selectedMeetingTitles = React.useMemo(() => {
@@ -213,16 +317,27 @@ export function useRecorderMock() {
     currentUrl,
     popupOpen,
     setPopupOpen,
+    popupAnchor,
+    setPopupAnchor,
     moreOpen,
     setMoreOpen,
     qrOpen,
     setQrOpen,
     pageToast,
     showToast,
-    uploadOpen,
+    uploadOpen: uploadPopupOpen,
     uploadProgress,
-    uploadComplete,
+    uploadComplete: uploadStatus === "uploaded",
+    uploadStatus,
     closeUploadPopup,
+    toggleExtensionPopup,
+    closeExtensionPopup,
+    simulateInterruption,
+    interruptedCapture,
+    interruptPopupOpen,
+    uploadInterruptedRecording,
+    resumeInterruptedRecording,
+    discardInterruptedRecording,
 
     recording,
     paused,

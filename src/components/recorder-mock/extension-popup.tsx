@@ -2,8 +2,10 @@ import type { ReactNode } from "react";
 import {
   Apple,
   Bell,
+  CheckCircle2,
   HelpCircle,
   History,
+  LoaderCircle,
   LogOut,
   Mic,
   MicOff,
@@ -30,6 +32,8 @@ type ExtensionPopupProps = {
   paused: boolean;
   seconds: number;
   micOn: boolean;
+  uploadStatus: "idle" | "uploading" | "uploaded";
+  anchor?: { top: number; right: number };
   barState: BarState;
   onPause: () => void;
   onMic: () => void;
@@ -53,6 +57,8 @@ export function ExtensionPopup({
   paused,
   seconds,
   micOn,
+  uploadStatus,
+  anchor,
   barState,
   onPause,
   onMic,
@@ -70,10 +76,18 @@ export function ExtensionPopup({
   onSignOut,
   onSettings,
 }: ExtensionPopupProps) {
+  const showRecordingCard = recording || uploadStatus !== "idle";
+  const showUploadState = uploadStatus === "uploading" || uploadStatus === "uploaded";
+  const showOnlyStartAction = showUploadState;
+
   return (
     <div
-      className="absolute right-6 top-2 z-50 w-[300px] overflow-visible rounded-2xl border border-border bg-card shadow-panel"
-      style={{ animation: "popIn 180ms ease-out" }}
+      className="fixed z-50 w-[300px] overflow-visible rounded-2xl border border-border bg-card shadow-panel"
+      style={{
+        animation: "popIn 180ms ease-out",
+        top: anchor?.top ?? 8,
+        right: anchor?.right ?? 24,
+      }}
     >
       <div className="flex items-center gap-2.5 px-3.5 py-3">
         <img src={LOGO} alt="SAM" className="h-8 w-8 rounded-full" />
@@ -129,74 +143,109 @@ export function ExtensionPopup({
             </p>
           </div>
         </div>
-        {recording && (
+        {showRecordingCard && (
           <div className={`mt-3 rounded-xl p-3 ${paused ? "bg-secondary/70" : "bg-secondary/70"}`}>
-            <div className="flex items-center justify-between">
-              <span
-                className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${paused ? "bg-[oklch(0.75_0.17_57.6/0.16)] text-[oklch(0.75_0.17_57.6)]" : "bg-destructive/10 text-destructive"}`}
-              >
-                <span
-                  className={`h-1.5 w-1.5 rounded-full ${paused ? "bg-[oklch(0.75_0.17_57.6)]" : "bg-destructive"} ${paused ? "" : "animate-pulse"}`}
-                />
-                {paused ? "Paused" : "Recording"}
-              </span>
-              <span className="font-mono text-[15px] font-semibold text-foreground tabular-nums">
-                {formatTime(seconds)}
-                <span className="ml-1 text-[12px] font-normal text-muted-foreground">
-                  / {formatTime(MAX_SECONDS)}
-                </span>
-              </span>
-            </div>
-            <div className="mt-4 grid grid-cols-2 gap-2">
-              <button
-                onClick={onPause}
-                className={`flex items-center justify-center gap-1.5 rounded-lg py-2 text-[12px] font-semibold transition ${
-                  paused
-                    ? "bg-[oklch(0.68_0.15_155/0.12)] text-[oklch(0.68_0.15_155)] hover:bg-[oklch(0.68_0.15_155/0.2)]"
-                    : "bg-[oklch(0.75_0.17_57.6/0.16)] text-[oklch(0.75_0.17_57.6)] hover:bg-[oklch(0.75_0.17_57.6/0.24)]"
-                }`}
-              >
-                {paused ? <Play size={13} /> : <Pause size={13} />}
-                {paused ? "Resume" : "Pause"}
-              </button>
-              <button
-                onClick={onStop}
-                className="flex items-center justify-center gap-1.5 rounded-lg bg-destructive py-2 text-[12px] font-semibold text-destructive-foreground transition hover:brightness-110"
-              >
-                <Square size={11} className="fill-current" />
-                Stop
-              </button>
-            </div>
-            <div className="mt-4 flex items-center justify-between gap-2">
-              <button
-                onClick={onMic}
-                title={micOn ? "Mute" : "Unmute"}
-                className="grid h-9 w-9 place-items-center rounded-lg text-foreground transition hover:bg-secondary/70"
-              >
-                {micOn ? <Mic size={15} /> : <MicOff size={15} />}
-              </button>
-              <button
-                onClick={onCancel}
-                title="Delete"
-                className="grid h-9 w-9 place-items-center rounded-lg text-foreground transition hover:bg-secondary/70"
-              >
-                <Trash2 size={15} />
-              </button>
-              <button
-                onClick={onPip}
-                title="Picture in Picture"
-                className="grid h-9 w-9 place-items-center rounded-lg text-foreground transition hover:bg-secondary/70"
-              >
-                <PictureInPicture2 size={15} />
-              </button>
-              <button
-                onClick={onMinimize}
-                title={barState === "minimized" ? "Show floating bar" : "Minimize"}
-                className="grid h-9 w-9 place-items-center rounded-lg text-foreground transition hover:bg-secondary/70"
-              >
-                {barState === "minimized" ? <RotateCcw size={15} /> : <Minus size={15} />}
-              </button>
-            </div>
+            {showUploadState ? (
+              <>
+                <div className="flex items-center justify-between">
+                  <span
+                    className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${
+                      uploadStatus === "uploading"
+                        ? "bg-primary/10 text-primary"
+                        : "bg-[oklch(0.68_0.15_155/0.14)] text-[oklch(0.68_0.15_155)]"
+                    }`}
+                  >
+                    {uploadStatus === "uploading" ? (
+                      <LoaderCircle size={11} className="animate-spin" />
+                    ) : (
+                      <CheckCircle2 size={11} />
+                    )}
+                    {uploadStatus === "uploading" ? "Uploading" : "Uploaded"}
+                  </span>
+                </div>
+                <div className="mt-3 rounded-xl border border-white/70 bg-white/80 px-3 py-3">
+                  <div className="text-[12px] font-semibold text-foreground">
+                    {uploadStatus === "uploading"
+                      ? "Saving your recovered recording..."
+                      : "Upload successful"}
+                  </div>
+                  <div className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
+                    {uploadStatus === "uploading"
+                      ? "SAM is syncing the interrupted file in the background."
+                      : "Your recording has been uploaded and is ready to review."}
+                  </div>
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="flex items-center justify-between">
+                  <span
+                    className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${paused ? "bg-[oklch(0.75_0.17_57.6/0.16)] text-[oklch(0.75_0.17_57.6)]" : "bg-destructive/10 text-destructive"}`}
+                  >
+                    <span
+                      className={`h-1.5 w-1.5 rounded-full ${paused ? "bg-[oklch(0.75_0.17_57.6)]" : "bg-destructive"} ${paused ? "" : "animate-pulse"}`}
+                    />
+                    {paused ? "Paused" : "Recording"}
+                  </span>
+                  <span className="font-mono text-[15px] font-semibold text-foreground tabular-nums">
+                    {formatTime(seconds)}
+                    <span className="ml-1 text-[12px] font-normal text-muted-foreground">
+                      / {formatTime(MAX_SECONDS)}
+                    </span>
+                  </span>
+                </div>
+                <div className="mt-4 grid grid-cols-2 gap-2">
+                  <button
+                    onClick={onPause}
+                    className={`flex items-center justify-center gap-1.5 rounded-lg py-2 text-[12px] font-semibold transition ${
+                      paused
+                        ? "bg-[oklch(0.68_0.15_155/0.12)] text-[oklch(0.68_0.15_155)] hover:bg-[oklch(0.68_0.15_155/0.2)]"
+                        : "bg-[oklch(0.75_0.17_57.6/0.16)] text-[oklch(0.75_0.17_57.6)] hover:bg-[oklch(0.75_0.17_57.6/0.24)]"
+                    }`}
+                  >
+                    {paused ? <Play size={13} /> : <Pause size={13} />}
+                    {paused ? "Resume" : "Pause"}
+                  </button>
+                  <button
+                    onClick={onStop}
+                    className="flex items-center justify-center gap-1.5 rounded-lg bg-destructive py-2 text-[12px] font-semibold text-destructive-foreground transition hover:brightness-110"
+                  >
+                    <Square size={11} className="fill-current" />
+                    Stop
+                  </button>
+                </div>
+                <div className="mt-4 flex items-center justify-between gap-2">
+                  <button
+                    onClick={onMic}
+                    title={micOn ? "Mute" : "Unmute"}
+                    className="grid h-9 w-9 place-items-center rounded-lg text-foreground transition hover:bg-secondary/70"
+                  >
+                    {micOn ? <Mic size={15} /> : <MicOff size={15} />}
+                  </button>
+                  <button
+                    onClick={onCancel}
+                    title="Delete"
+                    className="grid h-9 w-9 place-items-center rounded-lg text-foreground transition hover:bg-secondary/70"
+                  >
+                    <Trash2 size={15} />
+                  </button>
+                  <button
+                    onClick={onPip}
+                    title="Picture in Picture"
+                    className="grid h-9 w-9 place-items-center rounded-lg text-foreground transition hover:bg-secondary/70"
+                  >
+                    <PictureInPicture2 size={15} />
+                  </button>
+                  <button
+                    onClick={onMinimize}
+                    title={barState === "minimized" ? "Show floating bar" : "Minimize"}
+                    className="grid h-9 w-9 place-items-center rounded-lg text-foreground transition hover:bg-secondary/70"
+                  >
+                    {barState === "minimized" ? <RotateCcw size={15} /> : <Minus size={15} />}
+                  </button>
+                </div>
+              </>
+            )}
           </div>
         )}
       </div>
@@ -211,76 +260,84 @@ export function ExtensionPopup({
             Start Recording
           </button>
         )}
-        <div className="mt-4 flex items-center justify-center gap-1 text-center text-[11px]">
-          <span className="text-accent">Record In-Person Meetings</span>
-          <span className="text-accent">Get SAM Mobile</span>
+        <div
+          className={`mt-4 flex items-center justify-center gap-1 text-center text-[11px] ${
+            showOnlyStartAction ? "text-muted-foreground" : ""
+          }`}
+        >
+          <span className={showOnlyStartAction ? "" : "text-accent"}>
+            Record In-Person Meetings
+          </span>
+          <span className={showOnlyStartAction ? "" : "text-accent"}>Get SAM Mobile</span>
         </div>
-        <div className="mt-2.5 grid w-full grid-cols-3 gap-2">
-          <div className="flex flex-col items-center justify-center gap-1">
-            <IconBtn label="Android" onClick={() => onQR("android")} className="p-0">
-              <svg
-                viewBox="-0.5 -0.5 16 16"
-                width="24"
-                height="24"
-                className="fill-current stroke-current"
-                strokeWidth="1"
-                strokeMiterlimit="10"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <path
-                  d="M7.5 5.1a6.5625 6.5625 0 0 1 6.5625 6.5625v0.625h-13.125v-0.625A6.5625 6.5625 0 0 1 7.5 5.1Z"
-                  fill="none"
-                />
-                <path
-                  d="M3.9250000000000003 9.275a0.59375 0.59375 0 1 0 1.1875 0 0.59375 0.59375 0 1 0 -1.1875 0"
-                  fill="currentColor"
-                />
-                <path
-                  d="M9.8875 9.275a0.59375 0.59375 0 1 0 1.1875 0 0.59375 0.59375 0 1 0 -1.1875 0"
-                  fill="currentColor"
-                />
-                <path d="m2.13125 2.11875 1.7874999999999999 3.5749999999999997" fill="none" />
-                <path d="m12.86875 2.11875 -1.7874999999999999 3.5749999999999997" fill="none" />
-              </svg>
-            </IconBtn>
-            <span className="text-[10px] text-muted-foreground">Android</span>
+        {!showOnlyStartAction && (
+          <div className="mt-2.5 grid w-full grid-cols-3 gap-2">
+            <div className="flex flex-col items-center justify-center gap-1">
+              <IconBtn label="Android" onClick={() => onQR("android")} className="p-0">
+                <svg
+                  viewBox="-0.5 -0.5 16 16"
+                  width="24"
+                  height="24"
+                  className="fill-current stroke-current"
+                  strokeWidth="1"
+                  strokeMiterlimit="10"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M7.5 5.1a6.5625 6.5625 0 0 1 6.5625 6.5625v0.625h-13.125v-0.625A6.5625 6.5625 0 0 1 7.5 5.1Z"
+                    fill="none"
+                  />
+                  <path
+                    d="M3.9250000000000003 9.275a0.59375 0.59375 0 1 0 1.1875 0 0.59375 0.59375 0 1 0 -1.1875 0"
+                    fill="currentColor"
+                  />
+                  <path
+                    d="M9.8875 9.275a0.59375 0.59375 0 1 0 1.1875 0 0.59375 0.59375 0 1 0 -1.1875 0"
+                    fill="currentColor"
+                  />
+                  <path d="m2.13125 2.11875 1.7874999999999999 3.5749999999999997" fill="none" />
+                  <path d="m12.86875 2.11875 -1.7874999999999999 3.5749999999999997" fill="none" />
+                </svg>
+              </IconBtn>
+              <span className="text-[10px] text-muted-foreground">Android</span>
+            </div>
+            <div className="flex flex-col items-center justify-center gap-1">
+              <IconBtn label="iOS" onClick={() => onQR("apple")} className="p-0">
+                <Apple size={24} />
+              </IconBtn>
+              <span className="text-[10px] text-muted-foreground">Apple</span>
+            </div>
+            <div className="relative flex flex-col items-center justify-center gap-1">
+              <IconBtn label="More" onClick={onMore} active={moreOpen} className="p-0">
+                <MoreVertical size={24} />
+              </IconBtn>
+              <span className="text-[10px] text-muted-foreground">More</span>
+              {moreOpen && (
+                <div className="absolute right-0 top-full z-10 mt-1 w-44 overflow-hidden rounded-lg border border-border bg-popover py-1 text-xs shadow-panel">
+                  <MenuItem icon={<User size={13} />} onClick={onSettings}>
+                    Account
+                  </MenuItem>
+                  <MenuItem icon={<Settings size={13} />} onClick={onSettings}>
+                    Settings
+                  </MenuItem>
+                  <MenuItem icon={<Bell size={13} />} onClick={onSettings}>
+                    Notifications
+                  </MenuItem>
+                  <MenuItem icon={<HelpCircle size={13} />} onClick={onSettings}>
+                    Help & Support
+                  </MenuItem>
+                  <div className="my-1 h-px bg-border" />
+                  <MenuItem icon={<LogOut size={13} />} onClick={onSignOut} destructive>
+                    Sign out
+                  </MenuItem>
+                </div>
+              )}
+            </div>
           </div>
-          <div className="flex flex-col items-center justify-center gap-1">
-            <IconBtn label="iOS" onClick={() => onQR("apple")} className="p-0">
-              <Apple size={24} />
-            </IconBtn>
-            <span className="text-[10px] text-muted-foreground">Apple</span>
-          </div>
-          <div className="relative flex flex-col items-center justify-center gap-1">
-            <IconBtn label="More" onClick={onMore} active={moreOpen} className="p-0">
-              <MoreVertical size={24} />
-            </IconBtn>
-            <span className="text-[10px] text-muted-foreground">More</span>
-            {moreOpen && (
-              <div className="absolute right-0 top-full z-10 mt-1 w-44 overflow-hidden rounded-lg border border-border bg-popover py-1 text-xs shadow-panel">
-                <MenuItem icon={<User size={13} />} onClick={onSettings}>
-                  Account
-                </MenuItem>
-                <MenuItem icon={<Settings size={13} />} onClick={onSettings}>
-                  Settings
-                </MenuItem>
-                <MenuItem icon={<Bell size={13} />} onClick={onSettings}>
-                  Notifications
-                </MenuItem>
-                <MenuItem icon={<HelpCircle size={13} />} onClick={onSettings}>
-                  Help & Support
-                </MenuItem>
-                <div className="my-1 h-px bg-border" />
-                <MenuItem icon={<LogOut size={13} />} onClick={onSignOut} destructive>
-                  Sign out
-                </MenuItem>
-              </div>
-            )}
-          </div>
-        </div>
+        )}
       </div>
 
-      {recording && <div className="h-3.5" />}
+      {showRecordingCard && <div className="h-3.5" />}
 
       <style>{`@keyframes popIn { from { opacity:0; transform: translateY(-6px) scale(.98); } to { opacity:1; transform: none; } }`}</style>
     </div>
