@@ -9,3 +9,4 @@ export { PipWindow } from "./pip-window";
 export { QRModal } from "./qr-modal";
 export { ShareFlowOverlay } from "./share-flow-overlay";
 export { SourcePicker } from "./source-picker";
+export { UploadPopup } from "./upload-popup";

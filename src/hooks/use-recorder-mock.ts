@@ -21,6 +21,9 @@ export function useRecorderMock() {
   const [moreOpen, setMoreOpen] = React.useState(false);
   const [qrOpen, setQrOpen] = React.useState<QrPlatform | null>(null);
   const [pageToast, setPageToast] = React.useState<string | null>(null);
+  const [uploadOpen, setUploadOpen] = React.useState(false);
+  const [uploadProgress, setUploadProgress] = React.useState(0);
+  const [uploadComplete, setUploadComplete] = React.useState(false);
 
   const [recording, setRecording] = React.useState(false);
   const [paused, setPaused] = React.useState(false);
@@ -58,6 +61,28 @@ export function useRecorderMock() {
 
     return () => clearInterval(id);
   }, [paused, recording]);
+
+  React.useEffect(() => {
+    if (!uploadOpen) return;
+
+    setUploadComplete(false);
+    setUploadProgress(0);
+
+    const startedAt = window.performance.now();
+    const totalMs = 5000;
+    const tick = window.setInterval(() => {
+      const elapsed = window.performance.now() - startedAt;
+      const nextProgress = Math.min(100, Math.round((elapsed / totalMs) * 100));
+
+      setUploadProgress(nextProgress);
+      if (nextProgress >= 100) {
+        window.clearInterval(tick);
+        setUploadComplete(true);
+      }
+    }, 100);
+
+    return () => window.clearInterval(tick);
+  }, [uploadOpen]);
 
   const showToast = React.useCallback((msg: string) => {
     setPageToast(msg);
@@ -153,8 +178,19 @@ export function useRecorderMock() {
     setRecording(false);
     setPaused(false);
     setBarState("hidden");
+    setBarSettings(false);
+    setMoreOpen(false);
+    setPopupOpen(false);
+    setUploadOpen(true);
     showToast(`Recording saved (${formatTime(seconds)}) to Sam Drive`);
   }, [seconds, showToast]);
+
+  const closeUploadPopup = React.useCallback(() => {
+    setUploadOpen(false);
+    setUploadProgress(0);
+    setUploadComplete(false);
+    setPopupOpen(true);
+  }, []);
 
   const cancelRecording = React.useCallback(() => {
     setCancelConfirm(false);
@@ -183,6 +219,10 @@ export function useRecorderMock() {
     setQrOpen,
     pageToast,
     showToast,
+    uploadOpen,
+    uploadProgress,
+    uploadComplete,
+    closeUploadPopup,
 
     recording,
     paused,

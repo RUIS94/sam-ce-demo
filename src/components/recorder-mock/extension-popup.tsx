@@ -130,9 +130,7 @@ export function ExtensionPopup({
           </div>
         </div>
         {recording && (
-          <div
-            className={`mt-3 rounded-xl p-3 ${paused ? "bg-secondary/70" : "bg-secondary/70"}`}
-          >
+          <div className={`mt-3 rounded-xl p-3 ${paused ? "bg-secondary/70" : "bg-secondary/70"}`}>
             <div className="flex items-center justify-between">
               <span
                 className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${paused ? "bg-[oklch(0.75_0.17_57.6/0.16)] text-[oklch(0.75_0.17_57.6)]" : "bg-destructive/10 text-destructive"}`}

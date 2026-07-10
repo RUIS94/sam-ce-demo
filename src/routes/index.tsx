@@ -12,6 +12,7 @@ import {
   PipWindow,
   QRModal,
   ShareFlowOverlay,
+  UploadPopup,
 } from "../components/recorder-mock";
 
 export const Route = createFileRoute("/")({
@@ -42,7 +43,7 @@ function Index() {
       <div className="relative mx-auto max-w-[1400px] px-6 pb-24 pt-6">
         <FakePage />
 
-        {recorder.popupOpen && (
+        {recorder.popupOpen && !recorder.uploadOpen && (
           <ExtensionPopup
             recording={recorder.recording}
             paused={recorder.paused}
@@ -72,6 +73,14 @@ function Index() {
               recorder.setMoreOpen(false);
               recorder.showToast("Opening Settings…");
             }}
+          />
+        )}
+
+        {recorder.uploadOpen && (
+          <UploadPopup
+            progress={recorder.uploadProgress}
+            complete={recorder.uploadComplete}
+            onClose={recorder.closeUploadPopup}
           />
         )}
 

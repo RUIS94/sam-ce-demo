@@ -127,7 +127,7 @@ export function SourcePicker({
         <div className="flex h-full flex-col rounded-[10px] bg-[#dde5f1] p-4">
           <div className="min-h-0 flex-1">
             {usesThumbnailLayout ? (
-            <div className="grid h-full content-start grid-cols-2 gap-4">
+              <div className="grid h-full content-start grid-cols-2 gap-4">
                 {options[tab].map((option) => (
                   <button
                     key={option.label}
