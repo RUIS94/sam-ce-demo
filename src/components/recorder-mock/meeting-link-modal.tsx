@@ -1,4 +1,4 @@
-import { Check, Search, X } from "lucide-react";
+import { Check, Search, TriangleAlert, X } from "lucide-react";
 
 import type { MeetingItem } from "../../hooks/use-recorder-mock";
 
@@ -7,6 +7,7 @@ type MeetingLinkModalProps = {
   search: string;
   onSearchChange: (value: string) => void;
   selectedIds: string[];
+  error: string | null;
   onToggle: (id: string) => void;
   onSkip: () => void;
   onStart: () => void;
@@ -18,6 +19,7 @@ export function MeetingLinkModal({
   search,
   onSearchChange,
   selectedIds,
+  error,
   onToggle,
   onSkip,
   onStart,
@@ -56,6 +58,14 @@ export function MeetingLinkModal({
               className="h-10 w-full rounded-xl border border-border bg-background pl-9 pr-3 text-sm outline-none focus:border-primary"
             />
           </div>
+
+          {error && (
+            <div className="mt-3 rounded-xl p-3">
+              <div className="flex items-start gap-2 text-destructive">
+                <div className="text-xs leading-relaxed">{error}</div>
+              </div>
+            </div>
+          )}
 
           <div className="mt-4 max-h-[320px] space-y-2 overflow-auto">
             {filtered.map((m) => {
@@ -102,13 +112,17 @@ export function MeetingLinkModal({
           >
             Skip
           </button>
-          <button
+          <div
             onClick={onStart}
-            disabled={selectedIds.length === 0}
-            className="rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground transition hover:brightness-110 disabled:opacity-50"
+            className={`${selectedIds.length === 0 ? "cursor-not-allowed" : ""}`}
           >
-            Start Recording
-          </button>
+            <button
+              disabled={selectedIds.length === 0}
+              className="rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground transition hover:brightness-110 disabled:pointer-events-none disabled:opacity-50"
+            >
+              Start Recording
+            </button>
+          </div>
         </div>
       </div>
     </div>

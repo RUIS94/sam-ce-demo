@@ -14,8 +14,6 @@ const MEETINGS: MeetingItem[] = [
   { id: "m_1002", title: "Globex — Demo Follow-up (Security + IT)" },
   { id: "m_1003", title: "Initech — Pricing & Procurement Review" },
   { id: "m_1004", title: "Umbrella — Stakeholder Alignment" },
-  { id: "m_1005", title: "Stark Industries — Deal Review / Next Steps" },
-  { id: "m_1006", title: "Wayne Enterprises — Implementation Planning" },
 ];
 
 export function useRecorderMock() {
@@ -35,6 +33,7 @@ export function useRecorderMock() {
   const [meetingLinkOpen, setMeetingLinkOpen] = React.useState(false);
   const [meetingSearch, setMeetingSearch] = React.useState("");
   const [selectedMeetingIds, setSelectedMeetingIds] = React.useState<string[]>([]);
+  const [meetingLinkError, setMeetingLinkError] = React.useState<string | null>(null);
 
   const [shareGuideOpen, setShareGuideOpen] = React.useState(false);
   const [sharePickerOpen, setSharePickerOpen] = React.useState(false);
@@ -68,14 +67,17 @@ export function useRecorderMock() {
   const openMeetingLink = React.useCallback(() => {
     setMeetingSearch("");
     setSelectedMeetingIds([]);
+    setMeetingLinkError(null);
     setMeetingLinkOpen(true);
   }, []);
 
   const closeMeetingLink = React.useCallback(() => {
+    setMeetingLinkError(null);
     setMeetingLinkOpen(false);
   }, []);
 
   const toggleMeeting = React.useCallback((id: string) => {
+    setMeetingLinkError(null);
     setSelectedMeetingIds((prev) => {
       if (prev.includes(id)) return prev.filter((x) => x !== id);
       return [...prev, id];
@@ -92,11 +94,18 @@ export function useRecorderMock() {
 
   const meetingSkip = React.useCallback(() => {
     setSelectedMeetingIds([]);
+    setMeetingLinkError(null);
     beginShareFlow();
   }, [beginShareFlow]);
 
   const meetingStart = React.useCallback(() => {
-    if (selectedMeetingIds.length === 0) return;
+    if (selectedMeetingIds.length === 0) {
+      setMeetingLinkError(
+        "Please select a related meeting, or click Skip to continue without linking this recording.",
+      );
+      return;
+    }
+    setMeetingLinkError(null);
     beginShareFlow();
   }, [beginShareFlow, selectedMeetingIds.length]);
 
@@ -110,6 +119,11 @@ export function useRecorderMock() {
   const reopenSharePicker = React.useCallback(() => {
     setShareError(null);
     setSharePickerOpen(true);
+  }, []);
+
+  const closeSharePicker = React.useCallback(() => {
+    setSharePickerOpen(false);
+    setShareError(null);
   }, []);
 
   const handleShare = React.useCallback(
@@ -192,6 +206,7 @@ export function useRecorderMock() {
     setMeetingSearch,
     selectedMeetingIds,
     selectedMeetingTitles,
+    meetingLinkError,
     toggleMeeting,
     openMeetingLink,
     closeMeetingLink,
@@ -205,6 +220,7 @@ export function useRecorderMock() {
     shareError,
     handleShare,
     reopenSharePicker,
+    closeSharePicker,
     exitShareFlow,
   };
 }

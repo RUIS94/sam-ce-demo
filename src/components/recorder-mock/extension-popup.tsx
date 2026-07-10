@@ -89,10 +89,10 @@ export function ExtensionPopup({
       <div className="px-3.5 pt-3">
         <button
           onClick={onOpenHistory}
-          className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-secondary/70 px-3 py-2 text-[12px] font-medium text-foreground transition hover:bg-secondary"
+          className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-secondary/70 px-3 py-2 text-[12px]/none font-medium text-foreground transition hover:bg-secondary"
         >
-          <History size={14} className="text-primary" />
-          <span>View Transcript History</span>
+          <History size={14} className="shrink-0 self-center text-primary" />
+          <span className="self-center leading-none">View Transcript History</span>
         </button>
       </div>
 
@@ -131,7 +131,7 @@ export function ExtensionPopup({
         </div>
         {recording && (
           <div
-            className={`mt-3 rounded-xl p-3 ${paused ? "bg-[oklch(0.75_0.17_57.6/0.12)]" : "bg-destructive/5"}`}
+            className={`mt-3 rounded-xl p-3 ${paused ? "bg-secondary/70" : "bg-secondary/70"}`}
           >
             <div className="flex items-center justify-between">
               <span

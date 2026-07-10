@@ -49,7 +49,7 @@ export function FloatingBar({
 
   return (
     <div className="fixed z-[60] select-none" style={{ left: pos.x, top: pos.y }}>
-      <div className="flex items-center gap-2.5 rounded-full border border-white/20 bg-gradient-to-r from-accent/95 via-accent/95 to-accent/90 px-2.5 py-2 text-foreground shadow-bar backdrop-blur">
+      <div className="flex items-center gap-2.5 rounded-full bg-accent/80 px-2.5 py-2 text-foreground shadow-bar backdrop-blur">
         <div
           onMouseDown={onMouseDown}
           className="flex cursor-grab items-center gap-3 rounded-full pl-1 pr-2 active:cursor-grabbing"
@@ -59,11 +59,11 @@ export function FloatingBar({
           <div className="flex items-baseline gap-2 font-mono text-[15px] leading-none">
             <span className="inline-flex items-center gap-2 font-semibold">
               <span
-                className={`inline-block h-2.5 w-2.5 rounded-full ring-2 ring-white/60 ${paused ? "bg-white" : "animate-pulse bg-destructive"}`}
+                className={`inline-block h-2.5 w-2.5 rounded-full ring-2 ring-[#fff1e1] ${paused ? "bg-primary" : "animate-pulse bg-destructive"}`}
               />
               <span className="text-[18px] font-semibold">{formatTime(seconds)}</span>
             </span>
-            <span className="text-[13px] font-semibold text-white/80">
+            <span className="text-[15px] font-semibold text-gray-700">
               / {formatTime(MAX_SECONDS)}
             </span>
           </div>

@@ -1,6 +1,6 @@
 import { ArrowLeft, Chrome, Lock, RotateCcw, X } from "lucide-react";
 
-import { LOGO } from "./constants";
+import { SamMark } from "./sam-mark";
 
 type BrowserChromeProps = {
   url: string;
@@ -45,7 +45,7 @@ export function BrowserChrome({ url, onExtClick, recording, paused }: BrowserChr
           className="relative grid h-8 w-8 place-items-center rounded-full border border-transparent transition hover:border-border hover:bg-secondary"
           aria-label="SAM extension"
         >
-          <img src={LOGO} alt="SAM" className="h-6 w-6 rounded-full" />
+          <SamMark className="h-7 w-7 drop-shadow-[0_1px_3px_rgba(0,0,0,0.12)]" />
           {recording && (
             <span className="absolute -right-0.5 -top-0.5 flex h-2.5 w-2.5">
               <span

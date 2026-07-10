@@ -81,6 +81,7 @@ function Index() {
             search={recorder.meetingSearch}
             onSearchChange={recorder.setMeetingSearch}
             selectedIds={recorder.selectedMeetingIds}
+            error={recorder.meetingLinkError}
             onToggle={recorder.toggleMeeting}
             onSkip={recorder.meetingSkip}
             onStart={recorder.meetingStart}
@@ -96,6 +97,7 @@ function Index() {
             error={recorder.shareError}
             selectedMeetingTitles={recorder.selectedMeetingTitles}
             onOpenPicker={recorder.reopenSharePicker}
+            onClosePicker={recorder.closeSharePicker}
             onExit={recorder.exitShareFlow}
             onShare={recorder.handleShare}
           />
