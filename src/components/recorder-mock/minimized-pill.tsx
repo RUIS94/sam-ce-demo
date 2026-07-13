@@ -38,7 +38,7 @@ export function MinimizedPill({ seconds, paused, onExpand }: MinimizedPillProps)
         <span className="relative z-10 mr-[-26px] mt-1 flex h-10 w-10 shrink-0 items-center justify-center">
           <SamMark className="h-12 w-12 -translate-y-1 translate-x-[-1px] drop-shadow-[0_2px_8px_rgba(0,0,0,0.2)]" />
         </span>
-        <span className="inline-flex min-h-[20px] items-center justify-center gap-2 rounded-[10px] bg-accent/60 px-3 py-1.5 pl-7 shadow-bar">
+        <span className="inline-flex min-h-[20px] items-center justify-center gap-2 rounded-[10px] bg-primary/40 px-3 py-1.5 pl-7 shadow-bar">
           <span
             className={`h-2.5 w-2.5 shrink-0 self-center rounded-full ${paused ? "bg-primary" : "bg-destructive animate-pulse"}`}
           />
